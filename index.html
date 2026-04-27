@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARDOT 2027 PPP Executive Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="ARDOT 2027 PPP dashboard home">
+      <img src="assets/ardot-logo.svg" alt="ARDOT logo" />
+      <div>
+        <span>Program Management</span>
+        <strong>2027 PPP Decision Dashboard</strong>
+      </div>
+    </a>
+
+    <nav aria-label="Dashboard navigation">
+      <a href="#overview">Overview</a>
+      <a href="#decision">Buckets</a>
+      <a href="#queue">Decision Queue</a>
+      <a href="#districts">Districts</a>
+      <a href="#projects">Projects</a>
+    </nav>
+
+    <div class="top-actions">
+      <button id="resetFilters" class="btn secondary">Reset</button>
+      <button id="downloadCsv" class="btn primary">Download CSV</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero" id="overview">
+      <div>
+        <p class="eyebrow">ARDOT Pavement Preservation Program</p>
+        <h1>2027 PPP scoping status</h1>
+        <p class="hero-text">
+          A cleaner executive view for deciding what can advance, what needs scope confirmation,
+          and what should be reconciled before final approval.
+        </p>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Program key metrics">
+      <article class="kpi-card">
+        <span>Total Projects</span>
+        <strong id="kpiProjects">--</strong>
+        <small>Districts 1 through 10</small>
+      </article>
+      <article class="kpi-card">
+        <span>Total Cost</span>
+        <strong id="kpiCost">--</strong>
+        <small>PCPM estimate</small>
+      </article>
+      <article class="kpi-card">
+        <span>Total Miles</span>
+        <strong id="kpiMiles">--</strong>
+        <small>Program coverage</small>
+      </article>
+      <article class="kpi-card warning">
+        <span>Reconciliation Items</span>
+        <strong id="kpiConflict">--</strong>
+        <small>District vs. AM / PM review</small>
+      </article>
+      <article class="kpi-card risk compact-only">
+        <span>Railroad Risk</span>
+        <strong id="kpiRailroad">--</strong>
+        <small>Schedule coordination</small>
+      </article>
+    </section>
+
+    <section class="overview-grid">
+      <article class="panel program-pulse">
+        <div class="panel-heading">
+          <p class="eyebrow">Program pulse</p>
+          <h2>Decision readiness</h2>
+        </div>
+        <div class="pulse-layout">
+          <div class="donut" id="decisionDonut" aria-label="Decision readiness donut chart">
+            <div class="donut-inner">
+              <strong id="donutCenter">--</strong>
+              <span>projects</span>
+            </div>
+          </div>
+          <div id="legend" class="legend"></div>
+        </div>
+      </article>
+
+      <article class="panel narrative-card">
+        <div class="panel-heading">
+          <p class="eyebrow">PM interpretation</p>
+          <h2>What this means</h2>
+        </div>
+        <p id="executiveNarrative">Loading program narrative...</p>
+        <div class="callout">
+          <strong>Executive takeaway</strong>
+          <span>Use the bucket summary below to separate easy approvals from projects that need scope, cost, or schedule discussion.</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" id="decision">
+      <div class="panel-heading row-heading">
+        <div>
+          <p class="eyebrow">Decision buckets</p>
+          <h2>Where the program stands</h2>
+        </div>
+        <p class="section-note">Click a bucket to filter the project table.</p>
+      </div>
+      <div class="bucket-grid" id="bucketGrid"></div>
+    </section>
+
+    <section class="panel focus-panel" id="queue">
+      <div class="panel-heading row-heading">
+        <div>
+          <p class="eyebrow">Executive decision queue</p>
+          <h2>Items that deserve discussion</h2>
+        </div>
+        <p class="section-note">High-risk, reconciliation, and program-status items only.</p>
+      </div>
+      <div class="queue-grid" id="decisionQueue"></div>
+    </section>
+
+    <details class="panel drawer" id="districts">
+      <summary>
+        <span>
+          <p class="eyebrow">District command board</p>
+          <h2>Cost, mileage, conflict, and railroad exposure by district</h2>
+        </span>
+        <em>Open district view</em>
+      </summary>
+      <p class="drawer-intro">This section is intentionally tucked away so the executive overview stays clean.</p>
+      <div class="district-grid" id="districtGrid"></div>
+    </details>
+
+    <details class="panel drawer" id="projects">
+      <summary>
+        <span>
+          <p class="eyebrow">Project explorer</p>
+          <h2>Search and filter individual projects</h2>
+        </span>
+        <em><span id="visibleCount">0</span> visible</em>
+      </summary>
+
+      <div class="project-toolbar">
+        <div>
+          <strong>Filtered project list</strong>
+          <span>Export exactly what is currently visible after district, bucket, risk, and search filters.</span>
+        </div>
+        <button id="downloadFilteredCsv" class="btn primary" type="button">Download Filtered CSV</button>
+      </div>
+
+      <div class="filters">
+        <label>
+          District
+          <select id="districtFilter">
+            <option value="all">All districts</option>
+          </select>
+        </label>
+        <label>
+          Decision Bucket
+          <select id="bucketFilter">
+            <option value="all">All buckets</option>
+          </select>
+        </label>
+        <label>
+          Risk
+          <select id="riskFilter">
+            <option value="all">All risk levels</option>
+            <option value="High">High</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Low">Low</option>
+          </select>
+        </label>
+        <label class="search-box">
+          Search
+          <input id="searchInput" type="search" placeholder="Job, route, county, comments..." />
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Job</th>
+              <th>District</th>
+              <th>County / Route</th>
+              <th>Length</th>
+              <th>Cost</th>
+              <th>Priority</th>
+              <th>Decision Bucket</th>
+              <th>Risk</th>
+              <th>PM Action</th>
+            </tr>
+          </thead>
+          <tbody id="projectTable"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
