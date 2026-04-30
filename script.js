@@ -145,7 +145,8 @@ function classifyProject(row) {
   const railroad = normalizeText(row["Railroad Involvement"]);
   const bucket = getManualBucket(row);
   const { risk, hasRailroad } = riskFromManualBucket(bucket, railroad);
-  const action = actionFromManualBucket(bucket, hasRailroad);
+  const suggestedAction = actionFromManualBucket(bucket, hasRailroad);
+  const pmAction = normalizeText(row["PM Action"]);
 
   const project = {
     job: normalizeText(row["Job #"]),
@@ -162,7 +163,8 @@ function classifyProject(row) {
     priority: normalizeText(row["Priority"]),
     cost: moneyToNumber(row["PCPM Cost"] || row["PCPM Cost "]),
     bucket,
-    action,
+    action: pmAction,
+    suggestedAction,
     risk,
     hasRailroad
   };
@@ -180,6 +182,7 @@ function classifyProject(row) {
     project.pmNotes,
     project.bucket,
     project.action,
+    project.suggestedAction,
     project.risk
   ].join(" ").toLowerCase();
 
@@ -400,7 +403,9 @@ function renderProjectTable() {
         <td>${p.priority || "N/A"}</td>
         <td><span class="bucket-pill">${p.bucket}</span></td>
         <td><span class="risk-pill risk-${p.risk}">${p.risk}</span></td>
-        <td>${escapeHtml(p.action)}</td>
+        <td>
+          <textarea class="pm-action-input" data-job="${escapeHtml(p.job)}" rows="3" placeholder="${escapeHtml(p.suggestedAction)}">${escapeHtml(p.action)}</textarea>
+        </td>
       </tr>
     `;
 
@@ -414,6 +419,18 @@ function renderProjectTable() {
     row.addEventListener("click", () => {
       state.openJob = state.openJob === row.dataset.job ? null : row.dataset.job;
       renderProjectTable();
+    });
+  });
+
+  tbody.querySelectorAll(".pm-action-input").forEach(input => {
+    input.addEventListener("click", event => event.stopPropagation());
+    input.addEventListener("input", event => {
+      const job = event.target.dataset.job;
+      const project = state.projects.find(item => item.job === job);
+      if (!project) return;
+      project.action = event.target.value;
+      const key = `pm_action_${job}`;
+      localStorage.setItem(key, project.action);
     });
   });
 }
@@ -573,6 +590,10 @@ async function init() {
     const text = await response.text();
     state.raw = parseCSV(text);
     state.projects = state.raw.map(classifyProject);
+    state.projects.forEach(project => {
+      const savedAction = localStorage.getItem(`pm_action_${project.job}`);
+      if (savedAction !== null) project.action = savedAction;
+    });
 
     populateFilters();
     renderKPIs();
